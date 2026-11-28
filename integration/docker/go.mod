@@ -5,7 +5,7 @@ go 1.27.0
 toolchain go1.27.4
 
 require (
-	github.com/altessa-s/go-atlas-net v0.3.6
+	github.com/altessa-s/go-atlas-net v0.3.7
 	github.com/altessa-s/go-kryptos v0.1.5
 	github.com/altessa-s/go-kryptos/providers/vault v0.0.0
 	github.com/altessa-s/go-nomos v0.2.4
