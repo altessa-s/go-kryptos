@@ -6,7 +6,7 @@ toolchain go1.27.4
 
 require (
 	github.com/altessa-s/go-atlas-core v0.3.5
-	github.com/altessa-s/go-atlas-net v0.3.6
+	github.com/altessa-s/go-atlas-net v0.3.7
 	github.com/altessa-s/go-kryptos v0.1.5
 	github.com/golang-jwt/jwt/v5 v5.3.1
 	github.com/stretchr/testify v1.12.1
