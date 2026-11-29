@@ -22,6 +22,7 @@ providers/gcp/fake          # Socket-free Secret Manager backend for tests
 providers/lockbox           # Yandex Cloud Lockbox provider, nested module
 providers/lockbox/fake      # Socket-free Lockbox backend for tests
 sealbox                     # AES-256-GCM sealing of small secrets at rest
+blindindex                  # Keyed deterministic fingerprints (blind indexes) of encrypted values
 kryptostest                 # Provider contract suite and test doubles
 internal/clone              # Deep copy of secret payloads
 internal/zero               # Clearing of secret payloads
