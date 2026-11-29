@@ -14,8 +14,8 @@ github.com/altessa-s/go-atlas-core v0.3.5 h1:DNnmNkYdEgPnhQun9kN/3F4Qgw+uvsqTFmK
 github.com/altessa-s/go-atlas-core v0.3.5/go.mod h1:lDhYlaxQK66YpjRyyZHJUzQsgQkhEhzBZ3SXSaXuHQM=
 github.com/altessa-s/go-atlas-net v0.3.7 h1:+vgIAo8MWHn91o5KXsN98IP3aSzop3wb8DzIXebxA68=
 github.com/altessa-s/go-atlas-net v0.3.7/go.mod h1:wJqY0YfQWMmaX5/B6gSjFzxYFBtiRGuguGClHknF1zI=
-github.com/altessa-s/go-nomos v0.2.4 h1:jR+jlRcEBitXPtF5+03f8L6zzOaNQdcHk+ZZzyOAwJ0=
-github.com/altessa-s/go-nomos v0.2.4/go.mod h1:aZj2GbLXTEidnh1c89h/G/mix9kspukM9Hc6DDLf3vE=
+github.com/altessa-s/go-nomos v0.2.5 h1:mpkvm9hBarGG/EZuWeClOS3NNV9Bk88cWBlZ8t2hmWI=
+github.com/altessa-s/go-nomos v0.2.5/go.mod h1:aZj2GbLXTEidnh1c89h/G/mix9kspukM9Hc6DDLf3vE=
 github.com/altessa-s/ozzo-rules v1.17.0 h1:NaSouNw9ITwnBViSurqYSXbfO3SQWzQecsJr0lsfBpo=
 github.com/altessa-s/ozzo-rules v1.17.0/go.mod h1:aPGlyfaTaoJsOMitbdf5Dd408bvGe9/TP4hB5CmtPAs=
 github.com/asaskevich/govalidator v0.0.0-20230301143203-a9d515a09cc2 h1:DklsrG3dyBCFEj5IhUbnKptjxatkF07cF2ak3yi77so=
