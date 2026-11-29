@@ -20,8 +20,13 @@ anything. The key format and key identifiers are those of [`sealbox`](../sealbox
 
 ## Format
 
-`Sum = HMAC-SHA-256(key, uint64be(len(domain)) || domain || uint64be(len(value)) || value)`, `KeyID = hex(sha256(rawKey))[:16]`
+`macKey = HMAC-SHA-256(rawKey, "go-kryptos/blindindex/v1")` (derived once per key; part of the stable format),
+`Sum = HMAC-SHA-256(macKey, uint64be(len(domain)) || domain || uint64be(len(value)) || value)`, `KeyID = hex(sha256(rawKey))[:16]`
 (`sealbox.KeyID`). The domain must not be empty. The format is stable; known-answer vectors pin it.
+
+`Entry` prints, formats (`%v`, `%#v`) and logs (`slog`) with `Sum` redacted.
+
+A blank previous key is an error naming its position (`New(keyA, "")` fails with `key 1`); only the current key may be empty.
 
 ## Rotation
 

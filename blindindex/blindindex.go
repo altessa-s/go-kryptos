@@ -11,7 +11,11 @@ import (
 	"encoding/base64"
 	"encoding/binary"
 	"fmt"
+	"hash"
+	"io"
+	"log/slog"
 	"strings"
+	"sync"
 
 	"github.com/altessa-s/go-kryptos/sealbox"
 )
@@ -27,17 +31,46 @@ type Entry struct {
 	Sum []byte
 }
 
+// macKeyLabel derives the key that computes fingerprints from a raw key: macKey = HMAC-SHA-256(rawKey, macKeyLabel). The same raw key may
+// therefore be configured elsewhere without its fingerprints being related to its other uses. The derivation is part of the stable format.
+const macKeyLabel = "go-kryptos/blindindex/v1"
+
+// String redacts the fingerprint: it identifies the key only.
+func (e Entry) String() string {
+	return fmt.Sprintf("blindindex.Entry{KeyID:%s, Sum:<redacted>}", e.KeyID)
+}
+
+// GoString redacts the fingerprint, so that the %#v verb does not print it.
+func (e Entry) GoString() string { return e.String() }
+
+// LogValue redacts the fingerprint in structured logs.
+func (e Entry) LogValue() slog.Value {
+	return slog.GroupValue(slog.String("keyID", e.KeyID), slog.String("sum", "<redacted>"))
+}
+
 // Index computes keyed deterministic fingerprints. The current key computes new fingerprints; previous keys only reproduce the
 // fingerprints computed before a rotation. A nil Index, or a zero Index not built by [New], has no key: every method but [Index.Current]
 // fails with [ErrNoKey]. An Index is immutable and safe for concurrent use.
 type Index struct {
 	// keys holds the distinct keys, the current one first.
-	keys []keyed
+	keys []*keyed
 }
 
+// keyed is one key: its identifier and a pool of HMAC states keyed with the derived MAC key.
 type keyed struct {
-	id  string
-	key []byte
+	id   string
+	pool sync.Pool
+}
+
+func newKeyed(id string, key []byte) *keyed {
+	macKey := hmac.New(sha256.New, key)
+	io.WriteString(macKey, macKeyLabel) //nolint:errcheck,gosec // hash writes never fail
+	derived := macKey.Sum(nil)
+
+	k := &keyed{id: id}
+	k.pool.New = func() any { return hmac.New(sha256.New, derived) }
+
+	return k
 }
 
 // New returns an index fingerprinting with current and reproducing the fingerprints of previous. Keys are standard base64 encodings of
@@ -60,7 +93,7 @@ func newIndex(keyID func(key []byte) string, current string, previous ...string)
 		pos int
 	}
 
-	keys := make([]keyed, 0, 1+len(previous))
+	keys := make([]*keyed, 0, 1+len(previous))
 	seen := make(map[string]loaded, 1+len(previous))
 
 	for i, k := range append([]string{current}, previous...) {
@@ -80,7 +113,7 @@ func newIndex(keyID func(key []byte) string, current string, previous ...string)
 		}
 
 		seen[id] = loaded{key: key, pos: i}
-		keys = append(keys, keyed{id: id, key: key})
+		keys = append(keys, newKeyed(id, key))
 	}
 
 	return &Index{keys: keys}, nil
@@ -144,18 +177,22 @@ func (i *Index) unset() bool {
 	return i == nil || len(i.keys) == 0
 }
 
-func (k keyed) sum(domain string, value []byte) Entry {
+func (k *keyed) sum(domain string, value []byte) Entry {
+	mac, _ := k.pool.Get().(hash.Hash) // the pool holds only hash.Hash values
+	mac.Reset()
+
 	var n [8]byte
 
-	mac := hmac.New(sha256.New, k.key)
-
 	binary.BigEndian.PutUint64(n[:], uint64(len(domain)))
-	mac.Write(n[:])
-	mac.Write([]byte(domain))
+	mac.Write(n[:])             //nolint:errcheck,gosec // hash writes never fail
+	io.WriteString(mac, domain) //nolint:errcheck,gosec // hash writes never fail
 
 	binary.BigEndian.PutUint64(n[:], uint64(len(value)))
-	mac.Write(n[:])
-	mac.Write(value)
+	mac.Write(n[:])  //nolint:errcheck,gosec // hash writes never fail
+	mac.Write(value) //nolint:errcheck,gosec // hash writes never fail
 
-	return Entry{KeyID: k.id, Sum: mac.Sum(nil)}
+	sum := mac.Sum(nil)
+	k.pool.Put(mac)
+
+	return Entry{KeyID: k.id, Sum: sum}
 }

@@ -12,6 +12,10 @@
 //
 //	HMAC(key, len(domain) || domain || len(value) || value)
 //
+// The key that computes the HMAC is derived from the raw key once, in [New]: macKey = HMAC-SHA-256(rawKey, "go-kryptos/blindindex/v1").
+// The derivation is part of the stable format: known-answer vectors pin it, and the same raw key used for another purpose yields
+// unrelated fingerprints. The key identifier is still that of the raw key.
+//
 // The domain names the purpose of the fingerprint (for example "app/address/v1"); the length prefixes make the input unambiguous, so
 // equal values in different domains, and different splits of the same bytes, have unrelated fingerprints. The result is 32 bytes.
 //
@@ -26,7 +30,8 @@
 // always computed under the current key ([Index.Sum]). A lookup computes [Index.Candidates], the fingerprints under the current key
 // first and then under each previous key, so a record fingerprinted before a rotation is still found. [Index.Current] tells whether a
 // stored [Entry] uses the current key; re-fingerprint the records for which it is false, after which the previous key can be dropped.
-// An empty current key yields a nil [*Index]: the methods fail with [ErrNoKey], so a service can run without the feature configured.
+// A blank previous key is an error naming its position. An empty current key yields a nil [*Index]: the methods fail with [ErrNoKey],
+// so a service can run without the feature configured.
 //
 // # Usage
 //

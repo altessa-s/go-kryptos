@@ -5,9 +5,12 @@
 package blindindex_test
 
 import (
+	"bytes"
 	"crypto/rand"
 	"encoding/base64"
 	"encoding/hex"
+	"fmt"
+	"log/slog"
 	"strings"
 	"sync"
 	"testing"
@@ -18,7 +21,8 @@ import (
 	"github.com/altessa-s/go-kryptos/sealbox"
 )
 
-// Known-answer keys: the bytes 0..31 and 32..63. The vectors were computed independently with a reference HMAC-SHA-256.
+// Known-answer keys: the bytes 0..31 and 32..63. The vectors were computed independently with a reference HMAC-SHA-256,
+// including the derivation of the MAC key.
 const (
 	keyA   = "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
 	keyAID = "630dcd2966c43366"
@@ -56,12 +60,12 @@ func TestKnownAnswers(t *testing.T) {
 		value  string
 		want   string
 	}{
-		{"A address", keyA, keyAID, "example/v1", "https://example.com/feed.xml", "d3b0bb8b230ad2b15382f8d0dc682746cfa7193dae54ab9663438e11f1ad1f3d"},
-		{"A a|bc", keyA, keyAID, "a", "bc", "3bddf4bc854ae05364f6353a7ec018de74fb1fe6bb599207f172368d9490b9dd"},
-		{"A ab|c", keyA, keyAID, "ab", "c", "17eca1f3cf4e1f92cd415f54de5121e367cbc209edff96da287c5cd432cf9a46"},
-		{"B address", keyB, keyBID, "example/v1", "https://example.com/feed.xml", "f56efdc4fdfd98593b48e0ad425a10d08876b4c3c89de2a7577deebf125e012a"},
-		{"B a|bc", keyB, keyBID, "a", "bc", "19a0bfb77f2eb1c909d377e1ad5cb0f2c016af7c055dc2bb99857b9f1e07af09"},
-		{"B ab|c", keyB, keyBID, "ab", "c", "b8a48e537142d9852e3631666b74626ec540bb7b3023ae004f327ee905f7efc3"},
+		{"A address", keyA, keyAID, "example/v1", "https://example.com/feed.xml", "25a76bf785f02fdeedf4396a2884703024079ce3f69fec7c7e067790aa47b215"},
+		{"A a|bc", keyA, keyAID, "a", "bc", "f3cc61b42f6b9c613fd269142dc315c3f8f7c55da42928870989ac54dad1aa9a"},
+		{"A ab|c", keyA, keyAID, "ab", "c", "dcea3f372e71dd19177cc8155e00ec33f780206b9de9694f7b6afb3774f5033f"},
+		{"B address", keyB, keyBID, "example/v1", "https://example.com/feed.xml", "401a76072b57fba33cc9eb6a1b55ddd7cc2260251b1b3ca54e125600f9652ec9"},
+		{"B a|bc", keyB, keyBID, "a", "bc", "11421cc7a1231acd8fdfa0097f45172169cc57de86198c7e70f032de950ffa49"},
+		{"B ab|c", keyB, keyBID, "ab", "c", "4f7950bd0ced3f4940475155d4776105715ec2ead58e9f40f00afc575f029764"},
 	}
 
 	for _, tt := range tests {
@@ -142,8 +146,8 @@ func TestCandidatesCurrentFirst(t *testing.T) {
 	got, err := idx.Candidates("example/v1", []byte("https://example.com/feed.xml"))
 	require.NoError(t, err)
 	require.Equal(t, []blindindex.Entry{
-		{KeyID: keyBID, Sum: unhex(t, "f56efdc4fdfd98593b48e0ad425a10d08876b4c3c89de2a7577deebf125e012a")},
-		{KeyID: keyAID, Sum: unhex(t, "d3b0bb8b230ad2b15382f8d0dc682746cfa7193dae54ab9663438e11f1ad1f3d")},
+		{KeyID: keyBID, Sum: unhex(t, "401a76072b57fba33cc9eb6a1b55ddd7cc2260251b1b3ca54e125600f9652ec9")},
+		{KeyID: keyAID, Sum: unhex(t, "25a76bf785f02fdeedf4396a2884703024079ce3f69fec7c7e067790aa47b215")},
 	}, got)
 
 	sum, err := idx.Sum("example/v1", []byte("https://example.com/feed.xml"))
@@ -178,6 +182,106 @@ func TestRotation(t *testing.T) {
 	require.True(t, found, "a fingerprint computed before the rotation is among the candidates")
 	require.True(t, after.Current(keyBID))
 	require.False(t, after.Current(""))
+}
+
+func TestEntryFoundAfterKeyMovesToPrevious(t *testing.T) {
+	t.Parallel()
+
+	first, err := blindindex.New(keyA)
+	require.NoError(t, err)
+
+	stored, err := first.Sum("d", []byte("v"))
+	require.NoError(t, err)
+
+	for _, idx := range mustIndexes(t, [][]string{{keyB, keyA}, {keyA, keyA}, {keyB, keyA, keyA}}) {
+		cands, err := idx.Candidates("d", []byte("v"))
+		require.NoError(t, err)
+		require.Contains(t, cands, stored)
+	}
+}
+
+func mustIndexes(t *testing.T, sets [][]string) []*blindindex.Index {
+	t.Helper()
+
+	out := make([]*blindindex.Index, 0, len(sets))
+
+	for _, s := range sets {
+		idx, err := blindindex.New(s[0], s[1:]...)
+		require.NoError(t, err)
+
+		out = append(out, idx)
+	}
+
+	return out
+}
+
+func TestBlankPreviousKeyFails(t *testing.T) {
+	t.Parallel()
+
+	for _, blank := range []string{"", "  "} {
+		_, err := blindindex.New(keyA, blank)
+		require.ErrorContains(t, err, "key 1")
+	}
+}
+
+func TestEntryRedactsSum(t *testing.T) {
+	t.Parallel()
+
+	idx, err := blindindex.New(keyA)
+	require.NoError(t, err)
+
+	e, err := idx.Sum("d", []byte("v"))
+	require.NoError(t, err)
+
+	hexSum := hex.EncodeToString(e.Sum)
+	want := "blindindex.Entry{KeyID:" + keyAID + ", Sum:<redacted>}"
+
+	for _, got := range []string{e.String(), fmt.Sprintf("%v", e), fmt.Sprintf("%+v", e), fmt.Sprintf("%#v", e), fmt.Sprint(&e)} {
+		require.Equal(t, want, got)
+		require.NotContains(t, got, hexSum)
+	}
+
+	var buf bytes.Buffer
+
+	slog.New(slog.NewJSONHandler(&buf, nil)).Info("m", "entry", e)
+	require.Contains(t, buf.String(), `"sum":"<redacted>"`)
+	require.NotContains(t, buf.String(), hexSum)
+	require.Contains(t, buf.String(), keyAID)
+}
+
+func FuzzSum(f *testing.F) {
+	f.Add("a", []byte("bc"), "ab", []byte("c"))
+	f.Add("d", []byte(nil), "d", []byte{0})
+
+	idx, err := blindindex.New(keyB, keyA)
+	require.NoError(f, err)
+
+	f.Fuzz(func(t *testing.T, d1 string, v1 []byte, d2 string, v2 []byte) {
+		if d1 == "" || d2 == "" {
+			t.Skip()
+		}
+
+		a, err := idx.Sum(d1, v1)
+		require.NoError(t, err)
+		require.Len(t, a.Sum, blindindex.SumLen)
+
+		again, err := idx.Sum(d1, v1)
+		require.NoError(t, err)
+		require.Equal(t, a, again)
+
+		cands, err := idx.Candidates(d1, v1)
+		require.NoError(t, err)
+		require.Equal(t, a, cands[0])
+
+		b, err := idx.Sum(d2, v2)
+		require.NoError(t, err)
+
+		if d1 != d2 || !bytes.Equal(v1, v2) {
+			require.NotEqual(t, a.Sum, b.Sum)
+		} else {
+			require.Equal(t, a.Sum, b.Sum)
+		}
+	})
 }
 
 func TestDuplicateKeysKeptOnce(t *testing.T) {
