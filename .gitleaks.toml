@@ -20,4 +20,9 @@ paths = [
     # Synthetic keys and service-account fixtures used by provider tests.
     '''^(providers/[^/]+/)?testdata/[^/]+\.(pem|json)$''',
 ]
-regexes = []
+regexes = [
+    # Base64 of bytes 0..31, used as keyA in blindindex/blindindex_test.go.
+    '''^AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=$''',
+    # Base64 of bytes 32..63, used as keyB in blindindex/blindindex_test.go.
+    '''^ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj8=$''',
+]

@@ -42,6 +42,7 @@ body:
         - providers/lockbox
         - providers/lockbox/fake
         - sealbox
+        - blindindex
         - kryptostest
         - internal/clone
         - internal/zero
