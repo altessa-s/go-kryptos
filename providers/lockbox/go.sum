@@ -1,7 +1,7 @@
 github.com/altessa-s/go-atlas-core v0.5.0 h1:62qY3UBV/XzvWH0NGo3irAusUdk9L9NHgd0vc4uGLkQ=
 github.com/altessa-s/go-atlas-core v0.5.0/go.mod h1:fTed9AwAGyFzpnax72VrBez6dHsSJS/iLJKBiPGievw=
-github.com/altessa-s/go-atlas-net v0.6.0 h1:ioFTRU1NBdDV7TSzEhGFy/d+6+phn1QUvyzPRhX5sz0=
-github.com/altessa-s/go-atlas-net v0.6.0/go.mod h1:NPE3qiDeUpEeM3EvbuLcv/RyoFPaEYDntfly+8Gesq4=
+github.com/altessa-s/go-atlas-net v0.6.1 h1:pOjJlzawn4afwC8tfUgu2kR0mojXBCMs+IDKllu+4Jk=
+github.com/altessa-s/go-atlas-net v0.6.1/go.mod h1:NPE3qiDeUpEeM3EvbuLcv/RyoFPaEYDntfly+8Gesq4=
 github.com/golang-jwt/jwt/v5 v5.4.0 h1:jJN4zDEjOuLrf58D7fEGYMrWDiGczMt+IavHmCc8lvM=
 github.com/golang-jwt/jwt/v5 v5.4.0/go.mod h1:fxCRLWMO43lRc8nhHWY6LGqRcf+1gQWArsqaEUEa5bE=
 github.com/golang/protobuf v1.5.4 h1:i7eJL8qZTpSEXOPTxNKhASYpMn+8e5Q6AdndVa1dWek=
