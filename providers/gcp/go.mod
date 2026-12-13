@@ -2,7 +2,7 @@ module github.com/altessa-s/go-kryptos/providers/gcp
 
 go 1.27.0
 
-toolchain go1.27.4
+toolchain go1.27.5
 
 require (
 	cloud.google.com/go/secretmanager v1.24.0
