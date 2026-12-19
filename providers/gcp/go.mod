@@ -9,7 +9,7 @@ require (
 	github.com/altessa-s/go-kryptos v0.2.1
 	github.com/stretchr/testify v1.12.1
 	google.golang.org/api v0.317.0
-	google.golang.org/grpc v1.85.1
+	google.golang.org/grpc v1.86.0
 	google.golang.org/protobuf v1.36.12
 )
 
