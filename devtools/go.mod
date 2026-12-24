@@ -9,7 +9,7 @@ require (
 	github.com/mibk/dupl v1.1.0
 	github.com/securego/gosec/v2 v2.30.0
 	golang.org/x/perf v0.0.0-20261117185222-4febdb082b2c
-	golang.org/x/vuln v1.10.0
+	golang.org/x/vuln v1.11.0
 )
 
 require (
@@ -248,9 +248,9 @@ require (
 	golang.org/x/net v0.65.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.51.0 // indirect
-	golang.org/x/telemetry v0.0.0-20261116191925-e77a43154acb // indirect
+	golang.org/x/telemetry v0.0.0-20261209163622-71384a4e5764 // indirect
 	golang.org/x/text v0.45.0 // indirect
-	golang.org/x/tools v0.53.0 // indirect
+	golang.org/x/tools v0.54.0 // indirect
 	google.golang.org/api v0.319.0 // indirect
 	google.golang.org/genai v1.75.0 // indirect
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20261208174415-ec42e8b014cb // indirect
