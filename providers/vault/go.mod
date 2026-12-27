@@ -2,7 +2,7 @@ module github.com/altessa-s/go-kryptos/providers/vault
 
 go 1.27.0
 
-toolchain go1.27.4
+toolchain go1.27.5
 
 require (
 	github.com/altessa-s/go-kryptos v0.2.1
@@ -11,7 +11,7 @@ require (
 )
 
 require (
-	github.com/altessa-s/go-atlas-core v0.5.0 // indirect
+	github.com/altessa-s/go-atlas-core v0.5.2 // indirect
 	github.com/cenkalti/backoff/v4 v4.3.0 // indirect
 	github.com/go-jose/go-jose/v4 v4.1.7 // indirect
 	github.com/hashicorp/errwrap v1.1.0 // indirect
@@ -28,8 +28,8 @@ require (
 	github.com/mitchellh/mapstructure v1.5.0 // indirect
 	github.com/ryanuber/go-glob v1.0.0 // indirect
 	go.yaml.in/yaml/v3 v3.0.5 // indirect
-	golang.org/x/net v0.63.0 // indirect
-	golang.org/x/text v0.44.0 // indirect
+	golang.org/x/net v0.65.0 // indirect
+	golang.org/x/text v0.45.0 // indirect
 	golang.org/x/time v0.12.0 // indirect
 )
 
