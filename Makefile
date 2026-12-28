@@ -354,6 +354,8 @@ fuzz-seed: fuzz-inputs ## Run every fuzz target over its seed corpus only (no mu
 	@$(fuzz-dirs); \
 	for d in $$fdirs; do (cd "$$d" && go test -run '^Fuzz' .) || exit 1; done
 
+# Lockbox payload tests build a TLS gRPC fake per input. Bound worker
+# concurrency and heap pressure without shortening the per-target budget.
 .PHONY: fuzz
 fuzz: fuzz-inputs ## Fuzz every target for FUZZTIME each (FUZZTIME=30s FUZZPKG=./...)
 	@$(fuzz-dirs); \
@@ -366,7 +368,11 @@ fuzz: fuzz-inputs ## Fuzz every target for FUZZTIME each (FUZZTIME=30s FUZZPKG=.
 	  fi; \
 	  for t in $$(printf '%s\n' "$$list" | grep '^Fuzz' || true); do \
 	    printf '\033[36m==> %s %s (%s)\033[0m\n' "$$rel" "$$t" "$$FUZZTIME"; \
-	    (cd "$$d" && go test -run '^$$' -fuzz "^$$t$$" -fuzztime "$$FUZZTIME" .) || failed="$$failed $$rel:$$t"; \
+	    (cd "$$d" && { \
+	      if [[ "$$rel" == providers/lockbox && "$$t" == FuzzPayloadDecode ]]; then \
+	        export GOMAXPROCS=1 GOMEMLIMIT=512MiB; \
+	      fi; \
+	      go test -run '^$$' -fuzz "^$$t$$" -fuzztime "$$FUZZTIME" .; }) || failed="$$failed $$rel:$$t"; \
 	  done; \
 	done; \
 	if [ -n "$$failed" ]; then \
