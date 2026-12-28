@@ -8,7 +8,7 @@ require (
 	github.com/altessa-s/go-atlas-net v0.6.2
 	github.com/altessa-s/go-kryptos v0.2.2
 	github.com/altessa-s/go-kryptos/providers/vault v0.2.2
-	github.com/altessa-s/go-nomos v0.2.7
+	github.com/altessa-s/go-nomos v0.2.8
 	github.com/hashicorp/vault/api v1.23.0
 	github.com/stretchr/testify v1.12.1
 	github.com/testcontainers/testcontainers-go v0.45.0
