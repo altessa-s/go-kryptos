@@ -27,6 +27,8 @@ import (
 	operation "github.com/yandex-cloud/go-genproto/yandex/cloud/operation"
 )
 
+const defaultLockboxEndpoint = "lockbox.api.cloud.yandex.net:443"
+
 // TokenSource supplies IAM tokens without exposing credential storage.
 // Its lifecycle belongs to the consumer, independently of a provider.
 type TokenSource interface {
@@ -81,7 +83,7 @@ func New[T any](ctx context.Context, folderID string, tokens TokenSource, opts .
 	}
 
 	if o.endpoints.Secret == "" {
-		o.endpoints.Secret = "lockbox.api.cloud.yandex.net:443"
+		o.endpoints.Secret = defaultLockboxEndpoint
 	}
 
 	if o.endpoints.Payload == "" {
