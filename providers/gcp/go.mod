@@ -6,7 +6,7 @@ toolchain go1.27.5
 
 require (
 	cloud.google.com/go/secretmanager v1.26.0
-	github.com/altessa-s/go-kryptos v0.2.2
+	github.com/altessa-s/go-kryptos v0.2.3
 	github.com/stretchr/testify v1.12.1
 	google.golang.org/api v0.319.0
 	google.golang.org/grpc v1.86.0
